@@ -39,8 +39,8 @@ input[type=range]{width:100%}
 <nav id="nav"></nav><div id="sub"></div><div id="app"></div>
 </main>
 <script>
-/* ====== SUPABASE: встав свої значення (Project Settings → API) ====== */
-const SB_URL="PASTE_SUPABASE_URL",SB_KEY="PASTE_ANON_KEY";
+/* ====== НАЛАШТУВАННЯ SUPABASE: встав свої значення (Project Settings → API) ====== */
+const SB_URL="https://whwheieifubrakqhhzzp.supabase.co",SB_KEY="sb_publishable_DWgIhbWchCsEha487V8h1A_knp1Jfhu";
 /* ==================================================================== */
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sb=!SB_URL.startsWith("PASTE")&&window.supabase?supabase.createClient(SB_URL,SB_KEY):null;
