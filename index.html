@@ -6,7 +6,7 @@
 :root{--bg:#f6f4fa;--card:#fff;--tx:#25222e;--mu:#7a7586;--ac:#6b5bd2;--ac2:#eeebfb;--bd:#e7e3ef;--ok:#2f9e6b;--dg:#d0455a;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#131218;--card:#1d1b25;--tx:#eeebf4;--mu:#9d98aa;--ac:#a597ff;--ac2:#2a2650;--bd:#322f3d;--ok:#4cc38a;--dg:#ff7a8c;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 110px}
+main{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 40px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 h1{font-size:21px;margin:0}h2{font-size:19px;margin:0}h3{font-size:15px;margin:14px 0 4px}p{margin:6px 0}.mu{color:var(--mu);font-size:14px}
 #sy{font-size:12px;color:var(--mu);background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:3px 10px}
@@ -28,15 +28,16 @@ label.ck,label.q{display:flex;gap:10px;align-items:flex-start;padding:5px 0}labe
 .big{font-size:26px;font-weight:700;color:var(--ac)}.st div{min-width:86px}.pre{white-space:pre-wrap}
 .tmr .v{font-size:22px;font-weight:700;color:var(--ac);min-width:70px;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%}
-#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
-#nav button{flex:1;border:0;background:transparent;border-radius:10px;padding:6px 2px;font-size:12px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px}
-#nav button.on{color:var(--ac);background:var(--ac2);font-weight:600}.ic{font-size:20px}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;border-bottom:1px solid var(--bd);margin-bottom:10px}
+#nav button{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.ic{display:flex}.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#sub button{font-size:14px;padding:6px 12px;border-radius:99px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head><body><main>
 <header><h1>Моя голова</h1><span id="sy"></span></header>
-<div id="sub"></div><div id="app"></div>
-</main><nav id="nav"></nav>
+<nav id="nav"></nav><div id="sub"></div><div id="app"></div>
+</main>
 <script>
 /* ====== SUPABASE: встав свої значення (Project Settings → API) ====== */
 const SB_URL="PASTE_SUPABASE_URL",SB_KEY="PASTE_ANON_KEY";
@@ -48,14 +49,14 @@ const pad=n=>String(n).padStart(2,"0"),dstr=d=>d.getFullYear()+"-"+pad(d.getMont
 const addD=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return dstr(x)};cur=today();
 const LS=()=>"mind2:"+uid,saveL=()=>{try{localStorage.setItem(LS(),JSON.stringify(S))}catch(e){}},loadL=k=>{try{return JSON.parse(localStorage.getItem(k||LS()))||{}}catch(e){return{}}};
 const sst=t=>{const e=$("#sy");if(e)e.textContent=t};
-function mark(k){dirty.add(k);saveL();if(sb&&uid!="local"){sst("⏳ зберігаю…");clearTimeout(ft);ft=setTimeout(flush,700)}else sst("тільки цей браузер")}
+function mark(k){dirty.add(k);saveL();if(sb&&uid!="local"){sst("зберігаю…");clearTimeout(ft);ft=setTimeout(flush,700)}else sst("тільки цей браузер")}
 async function flush(){if(!dirty.size)return;const ks=[...dirty];dirty.clear();let bad=0;const up=ks.filter(k=>S[k]!=null).map(k=>({user_id:uid,k,v:S[k],updated_at:new Date().toISOString()})),del=ks.filter(k=>S[k]==null);
 if(up.length){const r=await sb.from("kv").upsert(up,{onConflict:"user_id,k"});if(r.error)bad=1}
 if(del.length){const r=await sb.from("kv").delete().eq("user_id",uid).in("k",del);if(r.error)bad=1}
-if(bad){ks.forEach(k=>dirty.add(k));sst("⚠ не збереглось, пробую ще");setTimeout(flush,5000)}else sst("☁ збережено")}
-async function pull(){const r=await sb.from("kv").select("k,v");if(r.error){sst("⚠ не вдалося завантажити");return}
+if(bad){ks.forEach(k=>dirty.add(k));sst("Не збереглось, пробую ще");setTimeout(flush,5000)}else sst("збережено")}
+async function pull(){const r=await sb.from("kv").select("k,v");if(r.error){sst("Не вдалося завантажити");return}
 if(!r.data.length){const l=loadL("mind2:local");if(Object.keys(l).length){S=l;Object.keys(S).forEach(k=>dirty.add(k));saveL();flush()}}
-else{const m={};r.data.forEach(x=>m[x.k]=x.v);dirty.forEach(k=>m[k]=S[k]);S=m;saveL();sst("☁ збережено")}}
+else{const m={};r.data.forEach(x=>m[x.k]=x.v);dirty.forEach(k=>m[k]=S[k]);S=m;saveL();sst("збережено")}}
 const og=(o,f)=>(S[o]||{})[f],so=(o,f,v)=>{(S[o]||(S[o]={}))[f]=v;mark(o)};
 const E=t=>Object.keys(S).filter(k=>k.startsWith("e:"+t+":")&&S[k]).map(k=>({k,...S[k]})).sort((a,b)=>(a.d||"").localeCompare(b.d||"")||a.k.localeCompare(b.k));
 const newE=(t,init)=>{const k="e:"+t+":"+(Date.now()+nc++);S[k]={d:today(),...init};mark(k);return k};
@@ -76,15 +77,16 @@ const CR=["Це факт чи особиста інтерпретація?","Н�
 const CHIPS=["Я не знаю достатньо фактів.","Мені потрібно більше інформації.","Я розумію обидві сторони.","Я не погоджуюся з аргументами жодної зі сторін.","Моя думка поки що суперечлива."];
 const RULES=[["Не знаєш, що думати","5 хвилин думаєш сама"],["Не можеш відповісти на питання","Спершу записуєш свою версію"],["Читаєш складний текст","Не просиш одразу переказ"],["Пишеш текст","Спершу власна чернетка"],["Не розумієш тему","Спершу формулюєш, що саме незрозуміло"]];
 const WEEKS=[["Повертаємо звичку думати",["Читати 5–10 хв щодня","Писати один абзац на довільну тему","Щодня відповідати на одне питання «Моя позиція»","Не шукати готових відповідей одразу"]],["Вчимося аналізувати",["Читати 10–15 хв","Переказувати прочитане без підглядання","Знаходити аргументи автора","Наводити хоча б один контраргумент","Писати 5–7 речень власних міркувань"]],["Працюємо зі складнішою інформацією",["Читати невеликі аналітичні статті","Розбирати незнайомі поняття","Порівнювати дві різні позиції","Писати невеликі тексти з аргументацією"]],["Мислимо комплексно",["Читати складніші художні або публіцистичні тексти","Самостійно аналізувати прочитане","Писати мініесе на 150–200 слів","Формувати позицію щодо неоднозначних питань","Порівняти з першим тижнем: що стало легшим"]]];
-const DAILY=[["📖 Читання","~10 хв","Прочитай уривок свого тексту. Не намагайся зрозуміти кожне слово.","read"],["🔍 Аналіз","~10 хв","Перекажи прочитане своїми словами, знайди головну думку й аргументи.","analyze"],["💭 Власна думка","~10 хв","Обери питання й відповідай сама, без ШІ.","pos"],["✍️ Письмо","5–15 хв","Один абзац на 5–7 речень. Не редагуй і не прикрашай.","write"]];
+const DAILY=[["Читання","~10 хв","Прочитай уривок свого тексту. Не намагайся зрозуміти кожне слово.","read"],["Аналіз","~10 хв","Перекажи прочитане своїми словами, знайди головну думку й аргументи.","analyze"],["Власна думка","~10 хв","Обери питання й відповідай сама, без ШІ.","pos"],["Письмо","5–15 хв","Один абзац на 5–7 речень. Не редагуй і не прикрашай.","write"]];
 const Q=[["Коли ти читаєш складний текст, що відбувається?",["Читаю речення, але не розумію змісту","Розумію кожне речення, але не склеюю в загальну думку","Постійно відволікаюся й перечитую те саме","Розумію під час читання, але майже нічого не пам’ятаю","Усе перелічене"]],["Як тобі дається усне формулювання думок?",["Навіть усно важко пояснити, що я думаю","Усно можу, письмово дуже складно","Можу пояснити, але лише простими словами","У розмові часто погоджуюся з іншими, навіть якщо не впевнена","Залежить від теми"]],["Якою була ця здатність раніше?",["Раніше я значно краще читала, аналізувала й писала","Завжди були труднощі, але з часом стало гірше","Не пам’ятаю, щоб колись добре це вміла","Стало гірше саме під час депресивного періоду"]],["Як зараз із концентрацією в інших сферах?",["Важко концентруватися майже на всьому","Можу довго дивитися фільми, відео, але не читати","Можу займатися творчістю, але складно з інформацією","Проблема переважно з навчанням і розумовою роботою","Загалом нормально"]],["Як зараз із психічним станом?",["Почуваюся добре, але притупленість лишилася","Є залишкові симптоми депресії","Емоційно буває по-різному","Не впевнена, чи повністю вийшла з депресії"]]];
 const TIPS=["Читай по 1–2 абзаци й одразу пиши одне речення «про що це». Допомагає й аудіо + той самий текст очима.","Якщо усно легше — спершу проговори думку вголос або запиши голосове, потім перенеси на письмо.","Якщо раніше було краще — це добра ознака: навичка відновлюється. Не порівнюй себе з іншими.","Якщо відео дивитися легко, а читати ні — починай з коротких текстів і додавай обсяг щотижня.","Якщо відчуваєш залишкові симптоми або не певна, що вийшла з депресії — обов’язково скажи про це лікарю чи психологу."];
-const GR=[["today","🏠","Сьогодні",[]],["ex","✍️","Вправи",[["pos","Моя позиція"],["write","Письмо"],["crit","Критичне мислення"]]],["rd","📖","Читання",[["read","Тексти"],["analyze","Аналіз"]]],["pr","📈","Прогрес",[["sum","Підсумок"],["rec","Мої записи"],["diary","Щоденник"],["plan","План"]]],["more","⋯","Ще",[["exp","Експорт для ШІ"],["quiz","Анкета й лікар"],["ai","Правила з ШІ"],["acc","Акаунт"]]]];
+const IC={home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5"/></svg>',pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>',book:'<svg viewBox="0 0 24 24"><path d="M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2z"/></svg>',chart:'<svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/></svg>',more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>'};
+const GR=[["today",IC.home,"Сьогодні",[]],["ex",IC.pen,"Вправи",[["pos","Моя позиція"],["write","Письмо"],["crit","Критичне мислення"]]],["rd",IC.book,"Читання",[["read","Тексти"],["analyze","Аналіз"]]],["pr",IC.chart,"Прогрес",[["sum","Підсумок"],["rec","Мої записи"],["diary","Щоденник"],["plan","План"]]],["more",IC.more,"Ще",[["exp","Експорт для ШІ"],["quiz","Анкета й лікар"],["ai","Правила з ШІ"],["acc","Акаунт"]]]];
 const grOf=t=>GR.find(x=>x[0]==t||x[3].some(s=>s[0]==t))||GR[0];
 /* таймер */
 let TE=0,TI;const tb=m=>`<button data-a="t" data-v="${m}">${m} хв</button>`;
 function tick(){const e=$("#tm");if(!e)return;const r=TE-Date.now();if(r<=0){clearInterval(TI);e.textContent=TE?"Час!":"—";if(TE){try{navigator.vibrate(300)}catch(x){}}TE=0;return}e.textContent=Math.floor(r/6e4)+":"+pad(Math.floor(r/1e3)%60)}
-const tmr=h=>`<div class="card tmr"><div class="row"><span class="v" id="tm">—</span>${tb(5)}${tb(10)}${tb(15)}<button data-a="stop">Стоп</button></div><p class="mu">⏱ Таймер (необов’язково): ${h}</p></div>`;
+const tmr=h=>`<div class="card tmr"><div class="row"><span class="v" id="tm">—</span>${tb(5)}${tb(10)}${tb(15)}<button data-a="stop">Стоп</button></div><p class="mu">Таймер (необов’язково): ${h}</p></div>`;
 const cp=(t,b)=>{const f=()=>{const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy")}catch(e){}x.remove();b.textContent="Скопійовано ✓"};try{navigator.clipboard.writeText(t).then(()=>b.textContent="Скопійовано ✓",f)}catch(e){f()}};
 const to=(o,f,ph,r=3)=>`<textarea data-o="${o}" data-f="${f}" rows="${r}" placeholder="${esc(ph)}">${esc(og(o,f)||"")}</textarea>`;
 const ip=(o,f,t="text")=>`<input type="${t}" data-o="${o}" data-f="${f}" value="${esc(og(o,f)||"")}"${t=="date"?` max="${today()}"`:""}>`;
@@ -101,7 +103,7 @@ function entV(t){const T=TY[t],k=sel[t];
 if(k&&S[k])return `<div class="row"><button data-a="back" data-v="${t}">‹ Усі записи</button></div>`+tmr(T.hint)+`<div class="card"><h2>${T.n}</h2><label class="lb">Дата запису</label>${ip(k,"d","date")}${T.ed(k)}<div class="row"><button data-a="cpe" data-v="${k}">Скопіювати запис</button><button class="dg" data-a="dele" data-v="${k}">Видалити</button></div></div>`;
 const l=E(t).reverse();return `<div class="card"><div class="hd"><h2>${T.n}</h2><button class="pr" data-a="new" data-v="${t}">＋ Новий запис</button></div><p class="mu">${T.about}</p></div>`+(l.length?l.map(o=>`<div class="card item" data-a="open" data-v="${o.k}"><div class="mu">${o.d}</div><b class="pre">${esc(T.pv(o))}</b></div>`).join(""):`<div class="card mu">Записів ще немає. Натисни «＋ Новий запис».</div>`)}
 const V={
-today(){const[n,b,m]=streaks(),o=S["day:"+today()]||{},d=[0,1,2,3].filter(i=>o["t"+i]).length;return `<div class="card hero"><div class="mu">${new Date().toLocaleDateString("uk-UA",{weekday:"long",day:"numeric",month:"long"})}</div><h2>Що зробити сьогодні</h2><p>Це 4 короткі блоки, разом ~35–45 хв. Зроби хоча б один — день уже зарахований.</p><div class="prog"><div style="width:${d*25}%"></div></div><p class="mu">Відмічено блоків: ${d} із 4</p></div>`+DAILY.map((x,i)=>`<div class="card"><label class="ck"><input type="checkbox" data-o="day:${today()}" data-f="t${i}" ${o["t"+i]?"checked":""}><span><b>${x[0]}</b> · ${x[1]}</span></label><p class="mu">${x[2]}</p><button data-a="tab" data-v="${x[3]}">Відкрити →</button></div>`).join("")+`<div class="card"><div class="row st"><div><span class="big">${n}</span><div class="mu">🔥 серія днів</div></div><div><span class="big">${b}</span><div class="mu">рекорд</div></div></div><p class="mu">Серія — скільки днів поспіль ти щось зробила: відмітила блок або написала запис. Пропущений день обнуляє її.</p><p class="mu">Тиждень плану: <b>${wk()} із 4</b> · <a href="#" data-a="tab" data-v="plan">відкрити план</a></p></div><div class="card"><h3>Головне правило</h3><p>Спершу — своя думка (2–3 речення, навіть сирі). Потім уже ШІ: «Де я не права? Які аргументи проти?»</p></div>`},
+today(){const[n,b,m]=streaks(),o=S["day:"+today()]||{},d=[0,1,2,3].filter(i=>o["t"+i]).length;return `<div class="card hero"><div class="mu">${new Date().toLocaleDateString("uk-UA",{weekday:"long",day:"numeric",month:"long"})}</div><h2>Що зробити сьогодні</h2><p>Це 4 короткі блоки, разом ~35–45 хв. Зроби хоча б один — день уже зарахований.</p><div class="prog"><div style="width:${d*25}%"></div></div><p class="mu">Відмічено блоків: ${d} із 4</p></div>`+DAILY.map((x,i)=>`<div class="card"><label class="ck"><input type="checkbox" data-o="day:${today()}" data-f="t${i}" ${o["t"+i]?"checked":""}><span><b>${x[0]}</b> · ${x[1]}</span></label><p class="mu">${x[2]}</p><button data-a="tab" data-v="${x[3]}">Відкрити →</button></div>`).join("")+`<div class="card"><div class="row st"><div><span class="big">${n}</span><div class="mu">серія днів</div></div><div><span class="big">${b}</span><div class="mu">рекорд</div></div></div><p class="mu">Серія — скільки днів поспіль ти щось зробила: відмітила блок або написала запис. Пропущений день обнуляє її.</p><p class="mu">Тиждень плану: <b>${wk()} із 4</b> · <a href="#" data-a="tab" data-v="plan">відкрити план</a></p></div><div class="card"><h3>Головне правило</h3><p>Спершу — своя думка (2–3 речення, навіть сирі). Потім уже ШІ: «Де я не права? Які аргументи проти?»</p></div>`},
 pos:()=>entV("pos"),write:()=>entV("write"),crit:()=>entV("crit"),
 read(){const ts=texts(),x=curTx(),fs=og("cfg","fs")||18,pg=E("pg").reverse().slice(0,5);let h=`<div class="card"><div class="hd"><h2>Мої тексти</h2><button class="pr" data-a="ntx">＋ Додати текст</button></div><p class="mu">Встав уривок із книги чи статті й читай його тут. Тексти зберігаються в акаунті.</p><div class="row">${ts.map(t=>`<button class="${x&&t.k==x.k?"on":""}" data-a="tx" data-v="${t.k}">${esc(t.t||"Без назви")}</button>`).join("")}</div></div>`;
 if(!x)h+=`<div class="card mu">Текстів поки немає. Натисни «＋ Додати текст».</div>`;
