@@ -6,10 +6,11 @@
 :root{--bg:#f6f4fa;--card:#fff;--tx:#25222e;--mu:#7a7586;--ac:#6b5bd2;--ac2:#eeebfb;--bd:#e7e3ef;--ok:#2f9e6b;--dg:#d0455a;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#131218;--card:#1d1b25;--tx:#eeebf4;--mu:#9d98aa;--ac:#a597ff;--ac2:#2a2650;--bd:#322f3d;--ok:#4cc38a;--dg:#ff7a8c;color-scheme:dark}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 40px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+main{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 92px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
 h1{font-size:21px;margin:0}h2{font-size:19px;margin:0}h3{font-size:15px;margin:14px 0 4px}p{margin:6px 0}.mu{color:var(--mu);font-size:14px}
-#sy{font-size:12px;color:var(--mu);background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:3px 10px}
+#sy{font-size:12px;color:var(--mu);background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sticky-top{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:4px;margin-bottom:8px}
 #sub{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px}#sub button{white-space:nowrap}
 button{font:inherit;font-size:15px;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:8px 14px}
 button.on,button.pr{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
@@ -28,35 +29,44 @@ label.ck,label.q{display:flex;gap:10px;align-items:flex-start;padding:5px 0}labe
 .big{font-size:26px;font-weight:700;color:var(--ac)}.st div{min-width:86px}.pre{white-space:pre-wrap}
 .tmr .v{font-size:22px;font-weight:700;color:var(--ac);min-width:70px;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%}
-#nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;border-bottom:1px solid var(--bd);margin-bottom:10px}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;border-bottom:1px solid var(--bd);margin-bottom:6px}
 #nav button{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .ic{display:flex}.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #sub button{font-size:14px;padding:6px 12px;border-radius:99px}
+#dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:6px 8px;box-shadow:0 6px 24px rgba(20,15,40,.14);max-width:calc(100% - 20px);overflow-x:auto}
+#dock button{font-size:13px;padding:6px 10px;border-radius:10px;white-space:nowrap}
+@media (min-width:980px){
+  #dock{left:auto;right:18px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;max-width:170px;overflow-x:visible;padding:10px;gap:8px;border-radius:18px}
+  #dock button{width:100%;text-align:left}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head><body><main>
 <header><h1>Моя голова</h1><span id="sy"></span></header>
-<nav id="nav"></nav><div id="sub"></div><div id="app"></div>
+<div class="sticky-top"><nav id="nav"></nav><div id="sub"></div></div>
+<div id="app"></div>
 </main>
+<aside id="dock" aria-label="Швидкі дії"></aside>
 <script>
 /* ====== НАЛАШТУВАННЯ SUPABASE: встав свої значення (Project Settings → API) ====== */
 const SB_URL="https://whwheieifubrakqhhzzp.supabase.co",SB_KEY="sb_publishable_DWgIhbWchCsEha487V8h1A_knp1Jfhu";
 /* ==================================================================== */
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sb=!SB_URL.startsWith("PASTE")&&window.supabase?supabase.createClient(SB_URL,SB_KEY):null;
-let uid="local",S={},dirty=new Set(),ft,tab="today",edit=false,sel={},lastTab={},recF="all",X={per:"all",tx:false},cur,nc=0;
+let uid="local",S={},dirty=new Set(),ft,tab="today",edit=false,sel={},lastTab={},recF="all",X={per:"all",tx:false},cur,nc=0,lastErr="";
 const pad=n=>String(n).padStart(2,"0"),dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),today=()=>dstr(new Date());
 const addD=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return dstr(x)};cur=today();
 const LS=()=>"mind2:"+uid,saveL=()=>{try{localStorage.setItem(LS(),JSON.stringify(S))}catch(e){}},loadL=k=>{try{return JSON.parse(localStorage.getItem(k||LS()))||{}}catch(e){return{}}};
 const sst=t=>{const e=$("#sy");if(e)e.textContent=t};
 function mark(k){dirty.add(k);saveL();if(sb&&uid!="local"){sst("зберігаю…");clearTimeout(ft);ft=setTimeout(flush,700)}else sst("тільки цей браузер")}
-async function flush(){if(!dirty.size)return;const ks=[...dirty];dirty.clear();let bad=0;const up=ks.filter(k=>S[k]!=null).map(k=>({user_id:uid,k,v:S[k],updated_at:new Date().toISOString()})),del=ks.filter(k=>S[k]==null);
-if(up.length){const r=await sb.from("kv").upsert(up,{onConflict:"user_id,k"});if(r.error)bad=1}
-if(del.length){const r=await sb.from("kv").delete().eq("user_id",uid).in("k",del);if(r.error)bad=1}
-if(bad){ks.forEach(k=>dirty.add(k));sst("Не збереглось, пробую ще");setTimeout(flush,5000)}else sst("збережено")}
-async function pull(){const r=await sb.from("kv").select("k,v");if(r.error){sst("Не вдалося завантажити");return}
+async function flush(){if(!dirty.size)return;const ks=[...dirty];dirty.clear();let errMsg="";
+const up=ks.filter(k=>S[k]!=null).map(k=>({user_id:uid,k,v:S[k],updated_at:new Date().toISOString()})),del=ks.filter(k=>S[k]==null);
+if(up.length){const r=await sb.from("kv").upsert(up,{onConflict:"user_id,k"});if(r.error)errMsg=r.error.message||"помилка запису"}
+if(del.length){const r=await sb.from("kv").delete().eq("user_id",uid).in("k",del);if(r.error)errMsg=r.error.message||"помилка видалення"}
+if(errMsg){lastErr=errMsg;ks.forEach(k=>dirty.add(k));sst("Помилка хмари: "+errMsg);setTimeout(flush,5000)}else{lastErr="";sst("збережено")}}
+async function pull(){const r=await sb.from("kv").select("k,v");if(r.error){lastErr=r.error.message||"помилка читання";sst("Помилка читання: "+lastErr);return}
 if(!r.data.length){const l=loadL("mind2:local");if(Object.keys(l).length){S=l;Object.keys(S).forEach(k=>dirty.add(k));saveL();flush()}}
-else{const m={};r.data.forEach(x=>m[x.k]=x.v);dirty.forEach(k=>m[k]=S[k]);S=m;saveL();sst("збережено")}}
+else{const m={};r.data.forEach(x=>m[x.k]=x.v);dirty.forEach(k=>m[k]=S[k]);S=m;saveL();lastErr="";sst("збережено")}}
 const og=(o,f)=>(S[o]||{})[f],so=(o,f,v)=>{(S[o]||(S[o]={}))[f]=v;mark(o)};
 const E=t=>Object.keys(S).filter(k=>k.startsWith("e:"+t+":")&&S[k]).map(k=>({k,...S[k]})).sort((a,b)=>(a.d||"").localeCompare(b.d||"")||a.k.localeCompare(b.k));
 const newE=(t,init)=>{const k="e:"+t+":"+(Date.now()+nc++);S[k]={d:today(),...init};mark(k);return k};
@@ -74,7 +84,7 @@ const PAR=["Чому люди часто підлаштовують поведі
 const AN=["Перекажи своїми словами (без підглядання)","Головна думка","Аргументи й позиція автора","Контраргумент: чим можна заперечити?","Що незрозуміло (слова, місця)?","Моя позиція: згодна / не згодна / частково — бо…"];
 const RQ=["Що щойно відбулося?","Що автор намагається мені показати?","Чому персонаж так вчинив?","Що мені незрозуміло?","Чи погоджуюся я з тим, що відбувається?"];
 const CR=["Це факт чи особиста інтерпретація?","На чому ґрунтується це твердження?","Чи є інші пояснення?","Що могло б змусити мене змінити думку?"];
-const CHIPS=["Я не знаю достатньо фактів.","Мені потрібно більше інформації.","Я розумію обидві сторони.","Я не погоджуюся з аргументами жодної зі сторін.","Моя думка поки що суперечлива."];
+const CHIPS=["Я не знаю достатньо фактів.","Мені потрібно більше інформації.","Я розумію обидві сторони.","Я не погоджуся з аргументами жодної зі сторін.","Моя думка поки що суперечлива."];
 const RULES=[["Не знаєш, що думати","5 хвилин думаєш сама"],["Не можеш відповісти на питання","Спершу записуєш свою версію"],["Читаєш складний текст","Не просиш одразу переказ"],["Пишеш текст","Спершу власна чернетка"],["Не розумієш тему","Спершу формулюєш, що саме незрозуміло"]];
 const WEEKS=[["Повертаємо звичку думати",["Читати 5–10 хв щодня","Писати один абзац на довільну тему","Щодня відповідати на одне питання «Моя позиція»","Не шукати готових відповідей одразу"]],["Вчимося аналізувати",["Читати 10–15 хв","Переказувати прочитане без підглядання","Знаходити аргументи автора","Наводити хоча б один контраргумент","Писати 5–7 речень власних міркувань"]],["Працюємо зі складнішою інформацією",["Читати невеликі аналітичні статті","Розбирати незнайомі поняття","Порівнювати дві різні позиції","Писати невеликі тексти з аргументацією"]],["Мислимо комплексно",["Читати складніші художні або публіцистичні тексти","Самостійно аналізувати прочитане","Писати мініесе на 150–200 слів","Формувати позицію щодо неоднозначних питань","Порівняти з першим тижнем: що стало легшим"]]];
 const DAILY=[["Читання","~10 хв","Прочитай уривок свого тексту. Не намагайся зрозуміти кожне слово.","read"],["Аналіз","~10 хв","Перекажи прочитане своїми словами, знайди головну думку й аргументи.","analyze"],["Власна думка","~10 хв","Обери питання й відповідай сама, без ШІ.","pos"],["Письмо","5–15 хв","Один абзац на 5–7 речень. Не редагуй і не прикрашай.","write"]];
@@ -134,7 +144,22 @@ plan(){const w=wk();return WEEKS.map((x,i)=>{const n=x[1].filter((_,j)=>og("plan
 exp(){const tx=exportText();return `<div class="card"><h2>Експорт для ШІ</h2><p class="mu">Збирає всі твої записи в один текст із готовим запитом. Скопіюй і встав у ChatGPT чи Claude. Перед відправкою можеш видалити те, чим не хочеш ділитися.</p><div class="row"><button class="${X.per=="all"?"on":""}" data-a="xp" data-v="all">Усе</button><button class="${X.per==30?"on":""}" data-a="xp" data-v="30">Останні 30 днів</button></div><label class="ck"><input type="checkbox" data-x="tx" ${X.tx?"checked":""}><span>Додати повні тексти для читання</span></label><textarea rows="14" readonly>${esc(tx)}</textarea><div class="row"><button class="pr" data-a="cpx">Скопіювати все</button><button data-a="dlx">Завантажити .txt</button></div><p class="mu">${tx.length} символів · ${wc(tx)} слів</p></div>`},
 quiz(){const a=Q.map((_,i)=>og("quiz","q"+i)),ans=a.filter(x=>x!=null).length;return `<div class="card"><h2>Анкета: де найважче</h2><p class="mu">Відповіді зберігаються, їх можна змінити будь-коли.${og("quiz","d")?" Востаннє: "+og("quiz","d")+".":""}</p>${Q.map((q,i)=>`<h3>${i+1}. ${q[0]}</h3>${q[1].map((o,j)=>`<label class="q"><input type="radio" name="q${i}" data-o="quiz" data-f="q${i}" value="${j}" ${a[i]===j?"checked":""}> ${o}</label>`).join("")}`).join("")}</div>${ans?`<div class="card"><h3>Поради за твоїми відповідями</h3>${a.map((x,i)=>x!=null?`<p>• ${TIPS[i]}</p>`:"").join("")}${a[4]>=1?`<p><b>Тобі особливо варто поговорити з лікарем чи психологом: з ним план спрацює швидше.</b></p>`:""}</div>`:""}<div class="card warn"><h2>Лікар — теж частина плану</h2><p>Емоційне покращення не завжди означає, що концентрація, пам’ять і швидкість мислення відновилися. Це не лінь і не відсутність дисципліни.</p><p>Варто піти до психіатра чи сімейного лікаря й обговорити концентрацію, пам’ять, швидкість мислення, сон, ліки (якщо приймаєш) і фізичні причини, як-от щитоподібна залоза. Це не означає, що в тебе щось є, але самими вправами все вирішувати не треба.</p></div>`},
 ai(){return `<div class="card"><h2>Правила з ШІ</h2><p class="mu">Не кидай ШІ, а змінюй спосіб: щоб він не робив за тебе саме те, що ти відновлюєш.</p><div class="sc"><table>${RULES.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join("")}</table></div></div><div class="card"><h3>Проси питання, а не відповіді</h3><p><i>«Допоможи мені самостійно проаналізувати цю ситуацію. Став мені запитання, які допоможуть сформувати власну позицію. Не давай готових висновків, поки я не попрошу».</i></p><button class="pr" data-a="cai">Скопіювати</button></div>`},
-acc(){return `<div class="card"><h2>Акаунт</h2>${sb&&uid!="local"?`<p>Ти увійшла як <b>${esc($("#who")?.textContent||"")}</b></p><p class="mu">Статус: ${$("#sy").textContent}. Записи доступні на будь-якому пристрої після входу.</p><button data-a="out">Вийти</button>`:`<p class="mu">Supabase не налаштований: дані лишаються тільки в цьому браузері. Встав SB_URL і SB_KEY на початку скрипта.</p>`}</div>`}};
+acc(){return `<div class="card"><h2>Акаунт</h2>${sb&&uid!="local"?`<p>Ти увійшла як <b>${esc($("#who")?.textContent||"")}</b></p><p class="mu">Статус: ${esc($("#sy")?.textContent||"")}. Записи доступні на будь-якому пристрої після входу.</p><div class="row"><button data-a="retry">Повторити синхронізацію</button><button data-a="out">Вийти</button></div>`:`<p class="mu">Локальний режим: дані зберігаються в цьому браузері.${lastErr?" Остання помилка: "+esc(lastErr):""}</p>`}</div>`}};
+function dockV(){
+  const items=[`<button class="pr" data-a="tab" data-v="today">Сьогодні</button>`];
+  if(["pos","write","crit"].includes(tab)){
+    if(sel[tab]&&S[sel[tab]])items.push(`<button data-a="cpe" data-v="${sel[tab]}">Копіювати</button>`,`<button data-a="back" data-v="${tab}">Список</button>`);
+    else items.push(`<button class="pr" data-a="new" data-v="${tab}">＋ Запис</button>`);
+  }else if(tab=="read"){
+    items.push(`<button data-a="ed">${edit?"Готово":"Редагувати"}</button>`,`<button data-a="tab" data-v="analyze">До аналізу</button>`);
+  }else if(tab=="analyze"){
+    items.push(`<button class="pr" data-a="msum">Підсумок</button>`);
+  }else{
+    items.push(`<button data-a="tab" data-v="write">Письмо</button>`,`<button data-a="tab" data-v="diary">Щоденник</button>`);
+  }
+  items.push(`<button data-a="t" data-v="5">5 хв</button>`,`<button data-a="top">Вгору ↑</button>`);
+  return items.join("");
+}
 function exportText(){const per=X.per==30?addD(today(),-30):"",ok=o=>!per||(o.d||"")>=per,L=[],h=t=>L.push("\n=== "+t+" ===");
 L.push("Це мої записи з тренування мислення (відновлення самостійного мислення, читання, письма). Проаналізуй їх: 1) як змінилось моє письмо (довжина, ясність, аргументація); 2) наскільки самостійні мої позиції і де я підлаштовуюсь під інших; 3) що вдається, а що ні; 4) що робити далі. Будь чесною й конкретною, без діагнозів.");
 [["pos","МОЯ ПОЗИЦІЯ"],["write","ПИСЬМО"],["crit","КРИТИЧНЕ МИСЛЕННЯ"]].forEach(([t,n])=>{const a=E(t).filter(ok);h(n+" ("+a.length+")");a.forEach(o=>L.push("\n"+fe(o.k)))});
@@ -144,10 +169,10 @@ h("ЩОДЕННИК (К=концентрація, Р=розуміння, Д=св
 h("АНКЕТА");Q.forEach((q,i)=>{const a=og("quiz","q"+i);if(a!=null)L.push(q[0]+" → "+q[1][a])});
 const[n,b]=streaks();L.push("\nСерія днів: "+n+", рекорд: "+b);return L.join("\n")}
 function authV(){return `<div class="card"><h2>Вхід</h2><p class="mu">Акаунт зберігає всі твої записи й тексти. Заходь з телефону чи комп’ютера — дані ті самі.</p><input type="email" id="em" placeholder="Email" autocomplete="username"><input type="password" id="pw" placeholder="Пароль (мін. 6 символів)" autocomplete="current-password"><div class="row"><button class="pr" data-a="login">Увійти</button><button data-a="signup">Створити акаунт</button></div><p id="am" class="mu"></p></div>`}
-function render(){if(sb&&uid=="local"){$("#nav").innerHTML="";$("#sub").innerHTML="";$("#app").innerHTML=authV();return}
+function render(){if(sb&&uid=="local"){$("#nav").innerHTML="";$("#sub").innerHTML="";$("#dock").innerHTML="";$("#app").innerHTML=authV();return}
 const g=grOf(tab);$("#nav").innerHTML=GR.map(x=>`<button data-a="grp" data-v="${x[0]}" class="${x==g?"on":""}"><span class="ic">${x[1]}</span>${x[2]}</button>`).join("");
 $("#sub").innerHTML=g[3].map(s=>`<button data-a="tab" data-v="${s[0]}" class="${s[0]==tab?"on":""}">${s[1]}</button>`).join("");
-$("#app").innerHTML=(sb?"":`<div class="card warn mu">Supabase не налаштований: дані лишаються тільки в цьому браузері.</div>`)+V[tab]();cnt();if(TE>Date.now())tick()}
+$("#app").innerHTML=(sb?"":`<div class="card warn mu">Supabase не налаштований: дані лишаються тільки в цьому браузері.</div>`)+V[tab]();$("#dock").innerHTML=dockV();cnt();if(TE>Date.now())tick()}
 function cnt(){const e=$("#cn");if(!e)return;const v=og(e.dataset.k,"para")||"";e.textContent="Речень: "+sn(v)+" (ціль 5–7) · слів: "+wc(v)}
 document.addEventListener("input",e=>{const t=e.target,v=t.type=="checkbox"?t.checked:t.type=="radio"?+t.value:t.value;
 if(t.dataset.x){X[t.dataset.x]=v;render();return}
@@ -156,6 +181,8 @@ const o=t.dataset.o;if(!o)return;so(o,t.dataset.f,v);if(o.startsWith("an:"))S[o]
 if(o=="quiz"){S.quiz.d=today();mark("quiz");render()}
 if(t.type=="range"){const s=$("#v"+t.dataset.f);if(s)s.textContent=v}if(t.dataset.f=="para")cnt()});
 const ACT={tab:v=>{tab=v;lastTab[grOf(v)[0]]=v;edit=false;render();scrollTo(0,0)},grp:v=>ACT.tab(lastTab[v]||(GR.find(x=>x[0]==v)[3][0]||[v])[0]),
+top:()=>scrollTo({top:0,behavior:"smooth"}),
+retry:()=>{Object.keys(S).forEach(k=>dirty.add(k));flush()},
 t:v=>{clearInterval(TI);TE=Date.now()+v*6e4;TI=setInterval(tick,500);tick()},stop:()=>{clearInterval(TI);TE=0;const e=$("#tm");if(e)e.textContent="—"},
 dd:v=>{const d=addD(cur,+v);cur=d>today()?today():d;render()},td:()=>{cur=today();render()},
 new:t=>{sel[t]=newE(t,TY[t].init());render();scrollTo(0,0)},open:k=>{sel[k.split(":")[1]]=k;render();scrollTo(0,0)},back:t=>{sel[t]=null;render()},
