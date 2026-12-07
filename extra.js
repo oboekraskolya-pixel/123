@@ -142,7 +142,7 @@ function pickNew(){const rec=og("cfg","krec")||[],cv={};ALL.forEach(t=>cv[t.ci]=
 const listH=()=>{const q=KN.q.trim().toLowerCase(),r=ALL.filter(t=>{const g=kg(t.n);return(KN.ci<0||t.ci==KN.ci)&&(!q||t.n.toLowerCase().includes(q))&&(!KN.st||(KN.st=="full"?!!M.F[t.n]:KN.st=="new"?!g.views:!!g[KN.st]))});return{n:r.length,h:r.map(t=>{const g=kg(t.n);return `<div class="li" data-a="ktopen" data-v="${esc(t.n)}"><b>${esc(t.n)}</b><div class="mu">${M.TS[t.ci]}${g.learned?" · вивчено":""}${g.fav?" · обране":""}${g.later?" · відкладено":""}${g.known?" · знаю":""}${M.F[t.n]?" · є конспект":""}</div></div>`}).join("")||'<p class="mu">Нічого не знайдено.</p>'}};
 function topicV(n){const t=byName(n),f=M.F[n],g=kg(n),qk="kq:"+n,m=KN.mode,sec=(l,x)=>x?`<h3>${l}</h3><p class="pre">${esc(x)}</p>`:"",qs=f?f.q.concat(["Де ти зустрічала це в реальному житті?","Що тут спірне чи залишається відкритим?"]):GQ(n);
 let h=`<div class="row"><button data-a="kclose">‹ До списку</button></div><div class="card"><div class="mu">${M.TC[t.ci]}</div><h2>${esc(n)}</h2><div class="row">${[["learned","Вивчила"],["fav","В обране"],["later","Відкласти"],["known","Я це вже знаю"]].map(([k,l])=>`<button class="chip ${g[k]?"on":""}" data-a="kst" data-v="${esc(n)}|${k}">${l}</button>`).join("")}</div><div class="row"><button class="chip" data-a="ktest">${KN.test?"Показати конспект":"Перевірити себе"}</button><button class="chip" data-a="klink">Пов’язати з іншою темою</button></div>${g.learned?`<p class="mu">Вивчена ${g.lt||""}${g.rc?" · відтворено без підказки: "+g.rc+" р.":""}</p>`:""}<div class="row">${[[5,"5 хв"],[15,"15 хв"],[30,"30 хв"]].map(([k,l])=>`<button class="chip ${KN.mode==k?"on":""}" data-a="kmode" data-v="${k}">${l}</button>`).join("")}</div></div>`;
-if(KN.link)h+=`<div class="card"><h3>З чим пов’язати?</h3><select id="kl2">${M.TC.map((c,ci)=>`<optgroup label="${c}">${M.TI[ci].filter(x=>x!=n).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")}</optgroup>`).join("")}</select><button class="pr" data-a="kmk" data-v="${esc(n)}">Створити вправу на зв’язок</button></div>`;
+if(KN.link)h+=`<div class="card"><h3>З чим пов’язати?</h3><select id="kl2">${M.TC.map((c,ci)=>`<optgroup label="${c}">${M.TI[ci].filter(x=>x!=n).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")}</optgroup>`).join("")}</select><button class="pr" data-a="kmk" data-v="${esc(n)}">Створити вправу на зв’зок</button></div>`;
 if(KN.test)return h+tmr("відповідай з пам’яті.")+`<div class="card"><h3>Перевір себе</h3>${qs.map((q,i)=>`<label class="lb">${i+1}. ${esc(q)}</label>${to(qk,"q"+i,"",3)}`).join("")}<div class="row"><button class="pr" data-a="krc" data-v="${esc(n)}">Я відтворила без підказки</button><button class="ktest">Показати конспект</button>`.replace('class="ktest"','class="chip" data-a="ktest"')+`</div></div>`;
 if(f){h+=`<div class="card">${sec("Вступ",f.h)}${sec("Простими словами",f.s)}<h3>Три неочевидні факти</h3><p class="pre">${f.f.map(x=>"• "+esc(x)).join("\n")}</p>`;
 if(m>=15)h+=sec("Суть",f.e)+sec("Історичний чи науковий контекст",f.c)+sec("Що тут дискусійне",f.d)+sec("Приклади з життя",f.x)+sec("Чому це цікаво знати",f.w)+sec("Як використати в розмові чи аналізі",f.u);
@@ -299,21 +299,16 @@ exportText = () => {
   if (anLines.length || rqLines.length) L.push(anLines.concat(rqLines).join("\n"));
  });
 
-h("КУНСТКАМЕРА ЗНАНЬ");
- const kqKeys=Object.keys(S).filter(k=>k.startsWith("kq:")&&S[k]);
- const knMap=S["kn"]||{};
- const knNames=new Set([...kqKeys.map(k=>k.slice(3)),...Object.keys(knMap).filter(n=>knMap[n]&&(knMap[n].views||knMap[n].learned||knMap[n].fav||knMap[n].later||knMap[n].known||knMap[n].rc))]);
- L.push("Опрацьовано тем: "+knNames.size);
- [...knNames].forEach(name=>{
-  const g=knMap[name]||{},qo=S["kq:"+name]||{};
-  const st=[g.learned?"вивчено":"",g.fav?"обране":"",g.later?"відкладено":"",g.known?"знаю":"",g.rc?"без підказки "+g.rc+" р.":""].filter(Boolean).join(", ");
-  const lines=Object.keys(qo).filter(k=>k!="d"&&String(qo[k]??"").trim()).map(k=>"  ["+k+"] "+String(qo[k]).trim());
-  L.push("\n• "+name+(st?" ("+st+")":"")+(lines.length?"\n"+lines.join("\n"):""));
- });
- L.push("Опрацьовано тем: " + touched.length + " із " + ALL.length);
- touched.forEach(t => {
-  const g = kg(t.n);
-  const qo = S["kq:" + t.n] || {};
+ h("КУНСТКАМЕРА ЗНАНЬ");
+ const kqKeys = Object.keys(S).filter(k => k.startsWith("kq:") && S[k]);
+ const knMap = S["kn"] || {};
+ const knNames = new Set([
+  ...kqKeys.map(k => k.slice(3)),
+  ...Object.keys(knMap).filter(n => knMap[n] && (knMap[n].views || knMap[n].learned || knMap[n].fav || knMap[n].later || knMap[n].known || knMap[n].rc))
+ ]);
+ L.push("Опрацьовано тем: " + knNames.size + " із " + ALL.length);
+ [...knNames].forEach(name => {
+  const g = knMap[name] || {}, qo = S["kq:" + name] || {};
   const st = [
    g.learned ? "вивчено" + (g.lt ? " (" + g.lt + ")" : "") : "",
    g.fav ? "обране" : "",
@@ -321,11 +316,11 @@ h("КУНСТКАМЕРА ЗНАНЬ");
    g.known ? "знаю" : "",
    g.rc ? "без підказки " + g.rc + " р." : ""
   ].filter(Boolean).join(", ");
-  const ans = Object.keys(qo)
+  const lines = Object.keys(qo)
    .filter(k => k != "d" && String(qo[k] ?? "").trim().length > 0)
    .sort()
    .map(k => "  [" + k + "] " + String(qo[k]).trim());
-  L.push("\n• " + t.n + " (" + M.TS[t.ci] + "; відкривала " + (g.views || 0) + " р.)" + (st ? " — " + st : "") + (ans.length ? "\n" + ans.join("\n") : ""));
+  L.push("\n• " + name + (g.views ? " (відкривала " + g.views + " р.)" : "") + (st ? " — " + st : "") + (lines.length ? "\n" + lines.join("\n") : ""));
  });
 
  const R = Object.keys(S).filter(k => k.startsWith("rd:") && S[k]).sort();
