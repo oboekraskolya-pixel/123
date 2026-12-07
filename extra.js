@@ -276,68 +276,91 @@ const fe2=k=>{
  return "";
 };
 
-exportText=()=>{
- const per=X.per==30?addD(today(),-30):"",ok=o=>!per||!(o.d)||(o.d)>=per,L=[];
- const h=t=>L.push("\n=== "+t+" ===");
+exportText = () => {
+ const per = X.per == 30 ? addD(today(), -30) : "";
+ const ok = o => !per || !(o.d) || (o.d) >= per;
+ const L = [];
+ const h = t => L.push("\n=== " + t + " ===");
 
  L.push("Це мої записи з тренування мислення, читання, письма, розбору фільмів і роботи з поняттями. Проаналізуй їх: 1) як змінилось моє письмо й аргументація; 2) наскільки самостійні мої позиції та розбори; 3) де є прогалини чи поверхневість; 4) що робити далі. Не пиши замість мене відгуки чи готові відповіді, став уточнювальні запитання і давай конкретні поради.");
 
- [["film","РОЗБІР ФІЛЬМІВ"],["pos","МОЯ ПОЗИЦІЯ"],["write","ПИСЬМО"],["crit","КРИТИЧНЕ МИСЛЕННЯ"],["lg","ЛОГІКА"],["sp","МОВЛЕННЯ"],["im","УЯВА Й АСОЦІАЦІЇ"],["idi","ЩОДЕННИК ЗНАНЬ"],["links","ЗВ’ЯЗКИ ІДЕЙ"],["voc","СЛОВНИК"]].forEach(([t,n])=>{
-  const a=E(t).filter(ok);
-  h(n+" ("+a.length+")");
-  a.forEach(o=>L.push("\n"+fe2(o.k)));
+ [["film","РОЗБІР ФІЛЬМІВ"],["pos","МОЯ ПОЗИЦІЯ"],["write","ПИСЬМО"],["crit","КРИТИЧНЕ МИСЛЕННЯ"],["lg","ЛОГІКА"],["sp","МОВЛЕННЯ"],["im","УЯВА Й АСОЦІАЦІЇ"],["idi","ЩОДЕННИК ЗНАНЬ"],["links","ЗВ’ЯЗКИ ІДЕЙ"],["voc","СЛОВНИК"]].forEach(([t, n]) => {
+  const a = E(t).filter(ok);
+  h(n + " (" + a.length + ")");
+  a.forEach(o => L.push("\n" + fe2(o.k)));
  });
 
  h("ТЕКСТИ ТА АНАЛІЗИ");
- texts().forEach(x=>{
-  L.push("\n# "+(x.t||"Без назви")+(X.tx?"\n"+(x.b||""):""));
-  const o="an:"+x.k;
-  const anLines=AN.map((l,i)=>og(o,"f"+(i+1))?l+": "+og(o,"f"+(i+1)):"").filter(Boolean);
-  const rqLines=RQ.map((q,i)=>og(o,"r"+i)?q+" "+og(o,"r"+i):"").filter(Boolean);
-  if(anLines.length||rqLines.length)L.push(anLines.concat(rqLines).join("\n"));
+ texts().forEach(x => {
+  L.push("\n# " + (x.t || "Без назви") + (X.tx ? "\n" + (x.b || "") : ""));
+  const o = "an:" + x.k;
+  const anLines = AN.map((l, i) => String(og(o, "f" + (i + 1)) || "").trim() ? l + ": " + String(og(o, "f" + (i + 1))).trim() : "").filter(Boolean);
+  const rqLines = RQ.map((q, i) => String(og(o, "r" + i) || "").trim() ? q + " " + String(og(o, "r" + i)).trim() : "").filter(Boolean);
+  if (anLines.length || rqLines.length) L.push(anLines.concat(rqLines).join("\n"));
  });
 
  h("КУНСТКАМЕРА ЗНАНЬ");
- const touched=ALL.filter(t=>{
-  const g=kg(t.n),qo=S["kq:"+t.n]||{};
-  return g.views||g.learned||g.fav||g.later||g.known||g.rc||Object.keys(qo).some(k=>k!="d"&&qo[k]);
+ const touched = ALL.filter(t => {
+  const g = kg(t.n);
+  const qo = S["kq:" + t.n] || {};
+  const hasText = Object.keys(qo).some(k => k != "d" && String(qo[k] ?? "").trim().length > 0);
+  return !!(g.views || g.learned || g.fav || g.later || g.known || g.rc || hasText);
  });
- L.push("Опрацьовано тем: "+touched.length+" із "+ALL.length);
- touched.forEach(t=>{
-  const g=kg(t.n),qo=S["kq:"+t.n]||{};
-  const st=[g.learned?"вивчено"+(g.lt?" ("+g.lt+")":""):"",g.fav?"обране":"",g.later?"відкладено":"",g.known?"знаю":"",g.rc?"без підказки "+g.rc+" р.":""].filter(Boolean).join(", ");
-  const ans=Object.keys(qo).filter(k=>k!="d"&&qo[k]).sort().map(k=>"  ["+k+"] "+qo[k]);
-  L.push("\n• "+t.n+" ("+M.TS[t.ci]+"; відкривала "+(g.views||0)+" р.)"+(st?" — "+st:"")+(ans.length?"\n"+ans.join("\n"):""));
+ L.push("Опрацьовано тем: " + touched.length + " із " + ALL.length);
+ touched.forEach(t => {
+  const g = kg(t.n);
+  const qo = S["kq:" + t.n] || {};
+  const st = [
+   g.learned ? "вивчено" + (g.lt ? " (" + g.lt + ")" : "") : "",
+   g.fav ? "обране" : "",
+   g.later ? "відкладено" : "",
+   g.known ? "знаю" : "",
+   g.rc ? "без підказки " + g.rc + " р." : ""
+  ].filter(Boolean).join(", ");
+  const ans = Object.keys(qo)
+   .filter(k => k != "d" && String(qo[k] ?? "").trim().length > 0)
+   .sort()
+   .map(k => "  [" + k + "] " + String(qo[k]).trim());
+  L.push("\n• " + t.n + " (" + M.TS[t.ci] + "; відкривала " + (g.views || 0) + " р.)" + (st ? " — " + st : "") + (ans.length ? "\n" + ans.join("\n") : ""));
  });
 
- const R=Object.keys(S).filter(k=>k.startsWith("rd:")&&S[k]).sort();
- if(R.length){
-  h("ТЕКСТ ДНЯ: відповіді ("+R.length+")");
-  R.forEach(k=>{
-   const o=S[k],parts=k.slice(3).split("|"),d=parts[0]||"",nm=parts.slice(1).join("|");
-   const qa=DQ.map((q,i)=>o["r"+i]?"  "+(i+1)+". "+q+": "+o["r"+i]:"").filter(Boolean);
-   if((!per||d>=per)&&qa.length)L.push("\n["+d+"] "+(nm||"")+":\n"+qa.join("\n"));
+ const R = Object.keys(S).filter(k => k.startsWith("rd:") && S[k]).sort();
+ if (R.length) {
+  h("ТЕКСТ ДНЯ: відповіді (" + R.length + ")");
+  R.forEach(k => {
+   const o = S[k], parts = k.slice(3).split("|"), d = parts[0] || "", nm = parts.slice(1).join("|");
+   const qa = DQ.map((q, i) => String(o["r" + i] || "").trim() ? "  " + (i + 1) + ". " + q + ": " + String(o["r" + i]).trim() : "").filter(Boolean);
+   if ((!per || d >= per) && qa.length) L.push("\n[" + d + "] " + (nm || "") + ":\n" + qa.join("\n"));
   });
  }
 
- const hs=E("hs").filter(ok);
- if(hs.length){h("СКЛАДНІ ТЕКСТИ: сесії");L.push(hs.map(o=>(o.d||"")+" · "+(o.t||"")+" · р. "+(o.lv||"–")+" · "+(o.min||"–")+" хв · розуміння "+(o.u||"–")+"/5").join("\n"))}
+ const hs = E("hs").filter(ok);
+ if (hs.length) {
+  h("СКЛАДНІ ТЕКСТИ: сесії");
+  L.push(hs.map(o => (o.d || "") + " · " + (o.t || "") + " · р. " + (o.lv || "–") + " · " + (o.min || "–") + " хв · розуміння " + (o.u || "–") + "/5").join("\n"));
+ }
 
- const G=E("pg").filter(ok);
+ const G = E("pg").filter(ok);
  h("ПРОЧИТАНО СТОРІНОК");
- L.push(G.map(o=>o.d+": "+o.n+(o.t?" ("+o.t+")":"")).join("; ")||"—");
+ L.push(G.map(o => o.d + ": " + o.n + (o.t ? " (" + o.t + ")" : "")).join("; ") || "—");
 
- const Mm=E("mem").filter(ok);
- if(Mm.length){h("ПАМ’ЯТЬ");L.push(Mm.map(o=>(o.d||"")+" · "+(MST[o.m]||o.m)+" · "+o.s+"/"+o.n).join("; "))}
+ const Mm = E("mem").filter(ok);
+ if (Mm.length) {
+  h("ПАМ’ЯТЬ");
+  L.push(Mm.map(o => (o.d || "") + " · " + (MST[o.m] || o.m) + " · " + o.s + "/" + o.n).join("; "));
+ }
 
  h("ЩОДЕННИК (К=концентрація, Р=розуміння, Д=своя думка, 1–5)");
- Object.keys(S).filter(k=>k.startsWith("j:")&&S[k]).sort().filter(k=>ok({d:k.slice(2)})).forEach(k=>L.push(k.slice(2)+": К"+(S[k].c||"–")+" Р"+(S[k].u||"–")+" Д"+(S[k].o||"–")+(S[k].n?" — "+S[k].n:"")));
+ Object.keys(S).filter(k => k.startsWith("j:") && S[k]).sort().filter(k => ok({ d: k.slice(2) })).forEach(k => L.push(k.slice(2) + ": К" + (S[k].c || "–") + " Р" + (S[k].u || "–") + " Д" + (S[k].o || "–") + (S[k].n ? " — " + S[k].n : "")));
 
  h("АНКЕТА");
- Q.forEach((q,i)=>{const a=og("quiz","q"+i);if(a!=null)L.push(q[0]+" → "+q[1][a])});
+ Q.forEach((q, i) => {
+  const a = og("quiz", "q" + i);
+  if (a != null) L.push(q[0] + " → " + q[1][a]);
+ });
 
- const[n,b]=streaks();
- L.push("\nСерія днів: "+n+", рекорд: "+b);
+ const [n, b] = streaks();
+ L.push("\nСерія днів: " + n + ", рекорд: " + b);
  return L.join("\n");
 };
 
