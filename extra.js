@@ -299,12 +299,16 @@ exportText = () => {
   if (anLines.length || rqLines.length) L.push(anLines.concat(rqLines).join("\n"));
  });
 
- h("КУНСТКАМЕРА ЗНАНЬ");
- const touched = ALL.filter(t => {
-  const g = kg(t.n);
-  const qo = S["kq:" + t.n] || {};
-  const hasText = Object.keys(qo).some(k => k != "d" && String(qo[k] ?? "").trim().length > 0);
-  return !!(g.views || g.learned || g.fav || g.later || g.known || g.rc || hasText);
+h("КУНСТКАМЕРА ЗНАНЬ");
+ const kqKeys=Object.keys(S).filter(k=>k.startsWith("kq:")&&S[k]);
+ const knMap=S["kn"]||{};
+ const knNames=new Set([...kqKeys.map(k=>k.slice(3)),...Object.keys(knMap).filter(n=>knMap[n]&&(knMap[n].views||knMap[n].learned||knMap[n].fav||knMap[n].later||knMap[n].known||knMap[n].rc))]);
+ L.push("Опрацьовано тем: "+knNames.size);
+ [...knNames].forEach(name=>{
+  const g=knMap[name]||{},qo=S["kq:"+name]||{};
+  const st=[g.learned?"вивчено":"",g.fav?"обране":"",g.later?"відкладено":"",g.known?"знаю":"",g.rc?"без підказки "+g.rc+" р.":""].filter(Boolean).join(", ");
+  const lines=Object.keys(qo).filter(k=>k!="d"&&String(qo[k]??"").trim()).map(k=>"  ["+k+"] "+String(qo[k]).trim());
+  L.push("\n• "+name+(st?" ("+st+")":"")+(lines.length?"\n"+lines.join("\n"):""));
  });
  L.push("Опрацьовано тем: " + touched.length + " із " + ALL.length);
  touched.forEach(t => {
