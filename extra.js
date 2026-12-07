@@ -1,4 +1,4 @@
-/* Моя голова — розширення (меню, тренажери, щоденний маршрут, 4-тижневий план, розбір фільмів). */
+/* Моя голова — розширення (меню, тренажери, щоденний маршрут, 4-тижневий план, розбір фільмів, повний експорт). */
 (()=>{
 const M=window.MH;if(!M||typeof TY=="undefined"){console.warn("data.js не завантажено");return}
 const rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),pick=(a,n)=>shuf(a).slice(0,n);
@@ -129,11 +129,11 @@ const MST={words:"Слова",story:"Історія",seq:"Цифри",pairs:"П�
 let MEMS={ph:"menu"},MT;
 const mshow=()=>{clearTimeout(MT);const m=MEMS;if(m.m=="story")return;MT=setTimeout(()=>{if(MEMS.ph=="show"){MEMS.ph="recall";render()}},m.m=="seq"?m.n*1200+2500:m.n*4000)};
 V.mem=()=>{const m=MEMS;
-if(m.ph=="menu"){const res=E("mem").reverse().slice(0,10),pend=E("def").filter(o=>!o.done).reverse();return `<div class="card"><h2>Вправи на пам’ять</h2><p class="mu">Показується матеріал, потім він ховається й ти відтворюєш його.</p><div class="row"><button class="pr" data-a="ms" data-v="words|7">7 слів</button><button data-a="ms" data-v="words|10">10 слів</button><button data-a="ms" data-v="words|15">15 слів</button><button data-a="ms" data-v="story|0">Історія з деталями</button><button data-a="ms" data-v="seq|0">Цифри (${og("cfg","sl")||5})</button><button data-a="ms" data-v="pairs|6">6 пар асоціацій</button></div></div>`+(pend.length?`<div class="card"><h3>Відкладене пригадування</h3>${pend.map(o=>`<div class="row"><span class="mu">${o.d} · ${o.w.length} слів · минуло ${Math.round((Date.now()-o.t)/6e4)} хв</span><button class="chip" data-a="mlater" data-v="${o.k}">Пригадати зараз</button></div>`).join("")}</div>`:"")+(res.length?`<div class="card"><h3>Останні результати</h3>${res.map(o=>`<div class="row"><span>${o.d} · ${MST[o.m]} · <b>${o.s}/${o.n}</b></span>${o.it||o.i!=null?`<button class="chip" data-a="mrep" data-v="${o.k}">Повторити</button>`:""}<button class="chip" data-a="dele" data-v="${o.k}">×</button></div>`).join("")}</div>`:"")}
+if(m.ph=="menu"){const res=E("mem").reverse().slice(0,10),pend=E("def").filter(o=>!o.done).reverse();return `<div class="card"><h2>Вправи на пам’ять</h2><p class="mu">Показується матеріал, потім він ховається й ти відтворюєш його.</p><div class="row"><button class="pr" data-a="ms" data-v="words|7">7 слів</button><button class="pr" data-a="ms" data-v="words|10">10 слів</button><button class="pr" data-a="ms" data-v="words|15">15 слів</button><button class="pr" data-a="ms" data-v="story|0">Історія з деталями</button><button class="pr" data-a="ms" data-v="seq|0">Цифри (${og("cfg","sl")||5})</button><button class="pr" data-a="ms" data-v="pairs|6">6 пар асоціацій</button></div></div>`+(pend.length?`<div class="card"><h3>Відкладене пригадування</h3>${pend.map(o=>`<div class="row"><span class="mu">${o.d} · ${o.w.length} слів · минуло ${Math.round((Date.now()-o.t)/6e4)} хв</span><button class="chip" data-a="mlater" data-v="${o.k}">Пригадати зараз</button></div>`).join("")}</div>`:"")+(res.length?`<div class="card"><h3>Останні результати</h3>${res.map(o=>`<div class="row"><span>${o.d} · ${MST[o.m]} · <b>${o.s}/${o.n}</b></span>${o.it||o.i!=null?`<button class="chip" data-a="mrep" data-v="${o.k}">Повторити</button>`:""}<button class="chip" data-a="dele" data-v="${o.k}">×</button></div>`).join("")}</div>`:"")}
 const back=`<div class="row"><button data-a="mm">‹ Меню</button></div>`;
 if(m.ph=="show"){const body=m.m=="story"?`<p class="pre" style="font-size:18px;line-height:1.7">${esc(M.ST[m.i].t)}</p>`:m.m=="seq"?`<div class="bigw">${m.items.split("").join(" ")}</div>`:m.m=="pairs"?m.items.map(p=>`<div class="bigw" style="font-size:20px">${p[0]} — ${p[1]}</div>`).join(""):`<div class="bigw" style="font-size:20px">${m.items.join(" · ")}</div>`;return back+`<div class="card hero"><h2>Запам’ятовуй</h2>${body}<button class="pr" data-a="mgo">Готова, ховай</button></div>`}
 if(m.ph=="recall"){let b;if(m.m=="story")b=M.ST[m.i].q.map((q,j)=>`<label class="lb">${q[0]}</label><input type="text" id="mr${j}">`).join("");else if(m.m=="pairs")b=m.items.map((p,i)=>`<div class="row"><b>${p[0]} —</b><input type="text" id="mr${i}" style="width:200px;margin:0"></div>`).join("");else if(m.m=="seq")b=`<input type="text" id="mr" inputmode="numeric" placeholder="Цифри підряд">`;else b=`<textarea id="mr" rows="5" placeholder="Слова через пробіл чи кому"></textarea>`;return back+`<div class="card"><h2>Відтвори</h2>${b}<button class="pr" data-a="mck">Перевірити</button></div>`}
-return back+`<div class="card hero"><h2>Результат: ${m.sc} із ${m.tot}</h2>${m.rows.map(r=>`<p class="${r[1]?"ok":"no"}">${r[1]?"✓":"✗"} ${esc(r[0])}${!r[1]&&r[2]?" (ти: "+esc(r[2])+")":""}</p>`).join("")}<div class="row"><button class="pr" data-a="ms" data-v="${m.m=="later"?"words":m.m}|${m.n||7}">Ще раз</button>${m.m=="words"?`<button data-a="mdefer">Залишити на пізніше</button>`:""}</div></div>`};
+return back+`<div class="card hero"><h2>Результат: ${m.sc} із ${m.tot}</h2>${m.rows.map(r=>`<p class="${r[1]?"ok":"no"}">${r[1]?"✓":"✗"} ${esc(r[0])}${!r[1]&&r[2]?" (ти: "+esc(r[2])+")":""}</p>`).join("")}<div class="row"><button class="pr" data-a="ms" data-v="${m.m=="later"?"words":m.m}|${m.n||7}">Ще раз</button>${m.m=="words"?`<button class="mdefer">Залишити на пізніше</button>`.replace('class="mdefer"','class="chip" data-a="mdefer"'):""}</div></div>`};
 
 /* ---------- КУНСТКАМЕРА ---------- */
 const KN={id:null,mode:15,ci:-1,st:"",q:"",test:false,link:false},GQ=n=>[`Що, на твою думку, означає «${n}»? Поясни без підглядання.`,"Де ти бачила це явище в житті, кіно чи книжках?","Що тут може бути спірним або неточним?","З яким іншим поняттям це пов’язано?","Як би ти пояснила це другу за 30 секунд?"];
@@ -143,7 +143,7 @@ const listH=()=>{const q=KN.q.trim().toLowerCase(),r=ALL.filter(t=>{const g=kg(t
 function topicV(n){const t=byName(n),f=M.F[n],g=kg(n),qk="kq:"+n,m=KN.mode,sec=(l,x)=>x?`<h3>${l}</h3><p class="pre">${esc(x)}</p>`:"",qs=f?f.q.concat(["Де ти зустрічала це в реальному житті?","Що тут спірне чи залишається відкритим?"]):GQ(n);
 let h=`<div class="row"><button data-a="kclose">‹ До списку</button></div><div class="card"><div class="mu">${M.TC[t.ci]}</div><h2>${esc(n)}</h2><div class="row">${[["learned","Вивчила"],["fav","В обране"],["later","Відкласти"],["known","Я це вже знаю"]].map(([k,l])=>`<button class="chip ${g[k]?"on":""}" data-a="kst" data-v="${esc(n)}|${k}">${l}</button>`).join("")}</div><div class="row"><button class="chip" data-a="ktest">${KN.test?"Показати конспект":"Перевірити себе"}</button><button class="chip" data-a="klink">Пов’язати з іншою темою</button></div>${g.learned?`<p class="mu">Вивчена ${g.lt||""}${g.rc?" · відтворено без підказки: "+g.rc+" р.":""}</p>`:""}<div class="row">${[[5,"5 хв"],[15,"15 хв"],[30,"30 хв"]].map(([k,l])=>`<button class="chip ${KN.mode==k?"on":""}" data-a="kmode" data-v="${k}">${l}</button>`).join("")}</div></div>`;
 if(KN.link)h+=`<div class="card"><h3>З чим пов’язати?</h3><select id="kl2">${M.TC.map((c,ci)=>`<optgroup label="${c}">${M.TI[ci].filter(x=>x!=n).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")}</optgroup>`).join("")}</select><button class="pr" data-a="kmk" data-v="${esc(n)}">Створити вправу на зв’язок</button></div>`;
-if(KN.test)return h+tmr("відповідай з пам’яті.")+`<div class="card"><h3>Перевір себе</h3>${qs.map((q,i)=>`<label class="lb">${i+1}. ${esc(q)}</label>${to(qk,"q"+i,"",3)}`).join("")}<div class="row"><button class="pr" data-a="krc" data-v="${esc(n)}">Я відтворила без підказки</button><button data-a="ktest">Показати конспект</button></div></div>`;
+if(KN.test)return h+tmr("відповідай з пам’яті.")+`<div class="card"><h3>Перевір себе</h3>${qs.map((q,i)=>`<label class="lb">${i+1}. ${esc(q)}</label>${to(qk,"q"+i,"",3)}`).join("")}<div class="row"><button class="pr" data-a="krc" data-v="${esc(n)}">Я відтворила без підказки</button><button class="ktest">Показати конспект</button>`.replace('class="ktest"','class="chip" data-a="ktest"')+`</div></div>`;
 if(f){h+=`<div class="card">${sec("Вступ",f.h)}${sec("Простими словами",f.s)}<h3>Три неочевидні факти</h3><p class="pre">${f.f.map(x=>"• "+esc(x)).join("\n")}</p>`;
 if(m>=15)h+=sec("Суть",f.e)+sec("Історичний чи науковий контекст",f.c)+sec("Що тут дискусійне",f.d)+sec("Приклади з життя",f.x)+sec("Чому це цікаво знати",f.w)+sec("Як використати в розмові чи аналізі",f.u);
 h+=`</div>`;if(m>=15)h+=`<div class="card"><h3>Питання для осмислення</h3>${qs.map((q,i)=>`<label class="lb">${i+1}. ${esc(q)}</label>${to(qk,"q"+i,"",2)}`).join("")}</div>`;
@@ -156,7 +156,7 @@ V.kun=()=>{if(KN.id&&byName(KN.id))return topicV(KN.id);const l=listH(),op=ALL.f
 const FT=Object.keys(M.F),DQ=["Переказ своїми словами","Головна думка","Три найважливіші факти","Незнайомі поняття","Запитання до автора","Що мене здивувало?","З чим я не погоджуюся?","Як це пов’язати з реальним життям?"];
 V.daily=()=>{const off=og("cfg","dto")||0,n=FT[(dn()+off)%FT.length],f=M.F[n],t=byName(n),dk="rd:"+today()+"|"+n,txt=[f.h,f.s,f.e,f.c,f.x,f.w].join("\n\n");return `<div class="card hero"><div class="row"><h2>Текст дня</h2><button class="chip" data-a="dto">Інший текст</button></div><p class="mu">${M.TC[t.ci]} · ${wc(txt)} слів.</p></div>`+tmr("читай уважно.")+`<div class="card"><h3>${esc(n)}</h3><div class="pre" style="font-size:${og("cfg","fs")||18}px;line-height:1.7">${esc(txt)}</div><p class="mu pre">${esc(f.d||"")}</p><p class="mu">Джерела: ${srcLinks(n,t.ci)}</p><div class="row"><button data-a="ktopen2" data-v="${esc(n)}">Відкрити в Кунсткамері</button></div></div><div class="card"><h3>Після прочитання</h3>${DQ.map((q,i)=>`<label class="lb">${i+1}. ${q}</label>${to(dk,"r"+i,"",i==0?4:2)}`).join("")}</div>`};
 const metr=txt=>{const w=txt.match(/[\p{L}’'-]+/gu)||[],s=Math.max(1,sn(txt)),lg=w.filter(x=>x.length>=9).length;return{w:w.length,s,asl:w.length/s,lw:w.length?lg/w.length:0}},lvl=m=>{const sc=m.asl/10+m.lw*10;return sc<2.2?1:sc<3?2:sc<3.8?3:sc<4.6?4:5},HL=["","Рівень 1: короткі речення, проста лексика","Рівень 2: середні речення, трохи абстрактних слів","Рівень 3: довші речення, аргументація в кілька кроків","Рівень 4: щільний текст, багато термінів","Рівень 5: академічний чи філософський стиль"];
-V.hard=()=>{const x=curTx(),hs=E("hs").reverse();let h=`<div class="card"><h2>Складні тексти</h2><p class="mu">Текст не спрощується: незнайомі слова виносимо у власний словник.</p></div>`;
+V.hard=()=>{const x=curTx();let h=`<div class="card"><h2>Складні тексти</h2><p class="mu">Текст не спрощується: незнайомі слова виносимо у власний словник.</p></div>`;
 if(x&&x.b){const m=metr(x.b),L=lvl(m);h+=`<div class="card"><h3>${esc(x.t)}</h3><p class="mu">${m.w} слів · у реченні в середньому ${m.asl.toFixed(1)} слів</p><p><b>${HL[L]}</b></p></div>`+tmr("читай у три проходи.")+`<div class="card"><h3>Незнайомі слова</h3><div class="row"><input type="number" id="hmin" placeholder="Хвилин" style="width:110px;margin:0"><select id="hu"><option value="">Розуміння 1–5</option>${[1,2,3,4,5].map(i=>`<option>${i}</option>`).join("")}</select></div><textarea id="hgl" rows="4" placeholder="По одному слову в рядку"></textarea><button class="pr" data-a="hlog">Зберегти й додати в словник</button></div>`}else h+=`<div class="card mu">Додай текст у вкладці «Мої тексти».</div>`;return h};
 
 /* ---------- КАРТА, ПІДСУМОК, ЗАПИСИ ---------- */
@@ -253,11 +253,93 @@ V.today=()=>{
  </div>`;
 };
 
-/* ---------- ЕКСПОРТ ---------- */
-const fe2=k=>{const o=S[k],t=k.split(":")[1],b=fe(k);if(b)return t=="pos"?b+"\nПриклад: "+(o.p5||"—")+"\nСлабке місце: "+(o.p6||"—")+"\nЧи змінилась думка: "+({no:"ні",part:"частково",yes:"так"}[o.ch]||"—"):b;if(t=="film")return "["+o.d+"] Фільм: "+(o.title||"—")+" ("+(o.yr||"")+")\n"+FQ.filter(([f])=>o[f]).map(([f,l])=>l+"\n"+o[f]).join("\n\n");if(t=="lg"){const q=M.LG[o.id]||[];return "["+o.d+"] Логіка: "+(q[1]||"")+"\nМоя відповідь: "+(o.a||"—")}if(t=="sp"||t=="im")return "["+o.d+"] "+o.pr+"\n"+(o.a||"—");if(t=="idi")return "["+o.d+"] Тема: "+(o.tid||"—")+"\n"+IQ.map(([f,l])=>l+" "+(o[f]||"—")).join("\n");if(t=="links")return "["+o.d+"] "+o.pr+"\nМій зв’язок: "+(o.t||"—");if(t=="voc")return o.w+" — "+(o.s||"")+" | Моє речення: "+(o.mine||"");return""};
-const oE=exportText;exportText=()=>{const per=X.per==30?addD(today(),-30):"",ok=o=>!per||(o.d||"")>=per,L=[],h=t=>L.push("\n=== "+t+" ===");
-[["film","РОЗБІР ФІЛЬМІВ"],["lg","ЛОГІКА"],["sp","МОВЛЕННЯ"],["im","УЯВА"],["idi","ЩОДЕННИК ЗНАНЬ"],["links","ЗВ’ЯЗКИ ІДЕЙ"],["voc","СЛОВНИК"]].forEach(([t,n])=>{const a=E(t).filter(ok);if(a.length){h(n+" ("+a.length+")");a.forEach(o=>L.push("\n"+fe2(o.k)))}});
-return oE()+L.join("\n")};
+/* ---------- ЕКСПОРТ (ПОВНИЙ) ---------- */
+const fe2=k=>{
+ const o=S[k];if(!o)return"";
+ const t=k.split(":")[1];
+ if(t=="pos")return "["+(o.d||"")+"] "+(o.topic||"")
+  +"\n1. Інтуїтивна відповідь: "+(o.p1||"—")
+  +"\n2. Чому я так думаю: "+(o.p2||"—")
+  +(o.p5?"\n3. Приклад: "+o.p5:"")
+  +"\n4. Контраргумент: "+(o.p3||"—")
+  +(o.p6?"\n5. Слабке місце: "+o.p6:"")
+  +"\n6. Висновок: "+(o.p4||"—")
+  +(o.ch?"\n7. Зміна думки: "+({no:"ні",part:"частково",yes:"так"}[o.ch]||o.ch):"");
+ if(t=="write")return "["+(o.d||"")+"] Тема: "+(o.pr||"—")+"\n"+(o.para||"—");
+ if(t=="crit")return "["+(o.d||"")+"] Твердження: "+(o.c0||"—")+"\n"+CR.map((q,i)=>q+" "+(o["c"+(i+1)]||"—")).join("\n");
+ if(t=="film")return "["+(o.d||"")+"] Фільм: "+(o.title||"—")+(o.yr?" ("+o.yr+")":"")+(o.lvl?" [Рівень "+o.lvl+"]":"")+"\n"+FQ.filter(([f])=>o[f]).map(([f,l])=>l+"\n"+o[f]).join("\n\n");
+ if(t=="lg"){const q=M.LG[o.id]||[];return "["+(o.d||"")+"] Логіка ("+(M.LT[q[0]]||"")+"): "+(q[1]||"")+"\nМоя відповідь: "+(o.a||"—")+(o.r?"\nСамооцінка: "+({ok:"вірно",part:"частково",no:"невірно"}[o.r]||o.r):"")}
+ if(t=="sp"||t=="im")return "["+(o.d||"")+"] "+(o.pr||"")+"\n"+(o.a||"—");
+ if(t=="idi")return "["+(o.d||"")+"] Тема Кунсткамери: "+(o.tid||"—")+"\n"+IQ.filter(([f])=>o[f]).map(([f,l])=>l+" "+o[f]).join("\n");
+ if(t=="links")return "["+(o.d||"")+"] "+(o.pr||"")+"\nМій зв’язок: "+(o.t||"—")+(o.x?"\nПриклад: "+o.x:"");
+ if(t=="voc")return (o.w||"—")+" — "+(o.s||"")+(o.def?" | Визначення: "+o.def:"")+(o.ex?" | Приклад: "+o.ex:"")+(o.mine?" | Моє речення: "+o.mine:"")+" ["+(VS[o.st]||o.st||"нове")+"]";
+ return "";
+};
+
+exportText=()=>{
+ const per=X.per==30?addD(today(),-30):"",ok=o=>!per||!(o.d)||(o.d)>=per,L=[];
+ const h=t=>L.push("\n=== "+t+" ===");
+
+ L.push("Це мої записи з тренування мислення, читання, письма, розбору фільмів і роботи з поняттями. Проаналізуй їх: 1) як змінилось моє письмо й аргументація; 2) наскільки самостійні мої позиції та розбори; 3) де є прогалини чи поверхневість; 4) що робити далі. Не пиши замість мене відгуки чи готові відповіді, став уточнювальні запитання і давай конкретні поради.");
+
+ [["film","РОЗБІР ФІЛЬМІВ"],["pos","МОЯ ПОЗИЦІЯ"],["write","ПИСЬМО"],["crit","КРИТИЧНЕ МИСЛЕННЯ"],["lg","ЛОГІКА"],["sp","МОВЛЕННЯ"],["im","УЯВА Й АСОЦІАЦІЇ"],["idi","ЩОДЕННИК ЗНАНЬ"],["links","ЗВ’ЯЗКИ ІДЕЙ"],["voc","СЛОВНИК"]].forEach(([t,n])=>{
+  const a=E(t).filter(ok);
+  h(n+" ("+a.length+")");
+  a.forEach(o=>L.push("\n"+fe2(o.k)));
+ });
+
+ h("ТЕКСТИ ТА АНАЛІЗИ");
+ texts().forEach(x=>{
+  L.push("\n# "+(x.t||"Без назви")+(X.tx?"\n"+(x.b||""):""));
+  const o="an:"+x.k;
+  const anLines=AN.map((l,i)=>og(o,"f"+(i+1))?l+": "+og(o,"f"+(i+1)):"").filter(Boolean);
+  const rqLines=RQ.map((q,i)=>og(o,"r"+i)?q+" "+og(o,"r"+i):"").filter(Boolean);
+  if(anLines.length||rqLines.length)L.push(anLines.concat(rqLines).join("\n"));
+ });
+
+ h("КУНСТКАМЕРА ЗНАНЬ");
+ const touched=ALL.filter(t=>{
+  const g=kg(t.n),qo=S["kq:"+t.n]||{};
+  return g.views||g.learned||g.fav||g.later||g.known||g.rc||Object.keys(qo).some(k=>k!="d"&&qo[k]);
+ });
+ L.push("Опрацьовано тем: "+touched.length+" із "+ALL.length);
+ touched.forEach(t=>{
+  const g=kg(t.n),qo=S["kq:"+t.n]||{};
+  const st=[g.learned?"вивчено"+(g.lt?" ("+g.lt+")":""):"",g.fav?"обране":"",g.later?"відкладено":"",g.known?"знаю":"",g.rc?"без підказки "+g.rc+" р.":""].filter(Boolean).join(", ");
+  const ans=Object.keys(qo).filter(k=>k!="d"&&qo[k]).sort().map(k=>"  ["+k+"] "+qo[k]);
+  L.push("\n• "+t.n+" ("+M.TS[t.ci]+"; відкривала "+(g.views||0)+" р.)"+(st?" — "+st:"")+(ans.length?"\n"+ans.join("\n"):""));
+ });
+
+ const R=Object.keys(S).filter(k=>k.startsWith("rd:")&&S[k]).sort();
+ if(R.length){
+  h("ТЕКСТ ДНЯ: відповіді ("+R.length+")");
+  R.forEach(k=>{
+   const o=S[k],parts=k.slice(3).split("|"),d=parts[0]||"",nm=parts.slice(1).join("|");
+   const qa=DQ.map((q,i)=>o["r"+i]?"  "+(i+1)+". "+q+": "+o["r"+i]:"").filter(Boolean);
+   if((!per||d>=per)&&qa.length)L.push("\n["+d+"] "+(nm||"")+":\n"+qa.join("\n"));
+  });
+ }
+
+ const hs=E("hs").filter(ok);
+ if(hs.length){h("СКЛАДНІ ТЕКСТИ: сесії");L.push(hs.map(o=>(o.d||"")+" · "+(o.t||"")+" · р. "+(o.lv||"–")+" · "+(o.min||"–")+" хв · розуміння "+(o.u||"–")+"/5").join("\n"))}
+
+ const G=E("pg").filter(ok);
+ h("ПРОЧИТАНО СТОРІНОК");
+ L.push(G.map(o=>o.d+": "+o.n+(o.t?" ("+o.t+")":"")).join("; ")||"—");
+
+ const Mm=E("mem").filter(ok);
+ if(Mm.length){h("ПАМ’ЯТЬ");L.push(Mm.map(o=>(o.d||"")+" · "+(MST[o.m]||o.m)+" · "+o.s+"/"+o.n).join("; "))}
+
+ h("ЩОДЕННИК (К=концентрація, Р=розуміння, Д=своя думка, 1–5)");
+ Object.keys(S).filter(k=>k.startsWith("j:")&&S[k]).sort().filter(k=>ok({d:k.slice(2)})).forEach(k=>L.push(k.slice(2)+": К"+(S[k].c||"–")+" Р"+(S[k].u||"–")+" Д"+(S[k].o||"–")+(S[k].n?" — "+S[k].n:"")));
+
+ h("АНКЕТА");
+ Q.forEach((q,i)=>{const a=og("quiz","q"+i);if(a!=null)L.push(q[0]+" → "+q[1][a])});
+
+ const[n,b]=streaks();
+ L.push("\nСерія днів: "+n+", рекорд: "+b);
+ return L.join("\n");
+};
 
 /* ---------- ДІЇ ---------- */
 const go=(t,k)=>{sel[t]=k;ACT.tab(t)},ix_=(len,mul,r)=>r?Math.floor(Math.random()*len):(dn()*mul)%len;
