@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест ШІ-асистента</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#f6f4fa;color:#25222e}
+.card{background:#fff;border:1px solid #e7e3ef;border-radius:14px;padding:14px;margin:12px 0}
+input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1px solid #ccc;border-radius:10px;margin:4px 0 8px}
+button{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid #ccc;background:#fff;cursor:pointer;margin:2px 4px 2px 0}
+button.pr{background:#6b5bd2;color:#fff;border-color:#6b5bd2}
+.ai{background:#eeebfb;border-radius:12px;padding:10px;margin:8px 0}.me{background:#f1f1f1;border-radius:12px;padding:10px;margin:8px 0}
+.err{color:#b3261e;font-weight:600}.ok{color:#1e7d4f}.mu{color:#7a7586;font-size:14px}pre{white-space:pre-wrap;word-break:break-word}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head><body>
+<h2>Тест ШІ-асистента «Перевірка думок»</h2>
+<p class="mu">Це тимчасова сторінка для перевірки. Пиши лише нейтральне й без справжніх імен: це безкоштовний режим Gemini.</p>
+<div class="card" id="login"><b>1. Вхід</b><br>Той самий email і пароль, що на сайті «Моя голова».
+<input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Пароль" autocomplete="current-password">
+<button class="pr" onclick="doLogin()">Увійти</button><div id="lm"></div></div>
+<div class="card" id="chat" style="display:none"><b>2. Розмова</b>
+<div><button class="pr" onclick="startS()">Почати нову розмову</button></div><div id="log"></div>
+<textarea id="tx" rows="3" placeholder="Твоя відповідь…"></textarea>
+<button class="pr" onclick="send('answer')">Надіслати</button><button onclick="send('dontknow')">Не знаю</button><button onclick="send('hint')">Підказка</button><button onclick="fin()">Завершити й підсумок</button>
+<div id="st" class="mu"></div></div>
+<script>
+const SB_URL="https://whwheieifubrakqhhzzp.supabase.co",SB_KEY="sb_publishable_DWgIhbWchCsEha487V8h1A_knp1Jfhu";
+const sb=supabase.createClient(SB_URL,SB_KEY);let sid=null;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const say=(cls,t)=>{$("log").insertAdjacentHTML("beforeend",`<div class="${cls}">${esc(t)}</div>`)};
+async function doLogin(){$("lm").innerHTML="Входжу…";const r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+if(r.error){$("lm").innerHTML=`<span class="err">Не вийшло: ${esc(r.error.message)}</span>`;return}
+$("lm").innerHTML='<span class="ok">Вхід успішний ✓</span>';$("chat").style.display="block"}
+async function call(body){const r=await sb.functions.invoke("think-coach",{body});
+if(r.error){let m=r.error.message,s="";try{const j=await r.error.context.json();m=j.message||j.msg||JSON.stringify(j);s=r.error.context.status}catch(e){try{m=await r.error.context.text()}catch(_){}}
+return{err:true,status:s,message:m}}return r.data}
+function show(d){if(d.err){$("st").innerHTML=`<span class="err">Помилка${d.status?" ("+d.status+")":""}: ${esc(d.message)}</span>`;return false}$("st").textContent="";return true}
+async function startS(){$("log").innerHTML="";$("st").textContent="Створюю розмову…";const d=await call({action:"start",kind:"check"});if(!show(d))return;sid=d.session_id;say("ai",d.message);$("st").innerHTML='<span class="ok">Функція працює: розмову створено ✓</span>'}
+async function send(mode){if(!sid){$("st").textContent="Спершу натисни «Почати нову розмову».";return}const text=$("tx").value.trim();
+say("me",mode=="dontknow"?"[Не знаю]":mode=="hint"?"[Підказка]":text);$("tx").value="";$("st").textContent="Gemini думає…";
+const d=await call({action:"reply",session_id:sid,text,mode});if(!show(d))return;say("ai",d.message);
+$("st").innerHTML=`<span class="ok">Відповідь отримано ✓</span> етап: ${esc(d.stage||"")}${d.tags&&d.tags.length?", помічено: "+esc(d.tags.join(", ")):""}${d.remaining!=null?", залишилось сьогодні: "+d.remaining:""}`;
+if(d.crisis)sid=null}
+async function fin(){if(!sid){return}$("st").textContent="Складаю підсумок…";const d=await call({action:"finish",session_id:sid});if(!show(d))return;
+$("log").insertAdjacentHTML("beforeend",`<div class="card"><b>Підсумок</b><pre>${esc(JSON.stringify(d.summary,null,2))}</pre></div>`);$("st").innerHTML='<span class="ok">Підсумок готовий ✓</span>';sid=null}
+</script></body></html>
